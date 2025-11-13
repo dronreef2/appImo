@@ -7,8 +7,11 @@ import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.imovel.app.data.local.converter.Converters
 import com.imovel.app.data.local.dao.LeadDao
+import com.imovel.app.data.local.dao.OpportunityDao
 import com.imovel.app.data.local.dao.PropertyDao
 import com.imovel.app.data.local.dao.PropertyPhotoDao
+import com.imovel.app.data.entity.DealHistoryEntity
+import com.imovel.app.data.entity.OpportunityEntity
 import com.imovel.app.data.local.entity.InteractionEntity
 import com.imovel.app.data.local.entity.LeadEntity
 import com.imovel.app.data.local.entity.PropertyEntity
@@ -19,10 +22,10 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Database Room para persistência local de imóveis e CRM
+ * Database Room para persistência local de imóveis, CRM e Funil de Vendas
  * 
  * Configurações:
- * - version: 3 (incrementado para incluir leads)
+ * - version: 4 (incrementado para incluir oportunidades)
  * - exportSchema: true (para migrações)
  * - fallbackToDestructiveMigration: true (em desenvolvimento)
  * 
@@ -31,15 +34,19 @@ import javax.inject.Singleton
  * - PropertyPhotoEntity: Fotos dos imóveis
  * - LeadEntity: Leads do CRM
  * - InteractionEntity: Histórico de interações
+ * - OpportunityEntity: Oportunidades do funil de vendas
+ * - DealHistoryEntity: Histórico de movimentações das oportunidades
  */
 @Database(
     entities = [
         PropertyEntity::class,
         PropertyPhotoEntity::class,
         LeadEntity::class,
-        InteractionEntity::class
+        InteractionEntity::class,
+        OpportunityEntity::class,
+        DealHistoryEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -59,6 +66,11 @@ abstract class PropertyDatabase : RoomDatabase() {
      * DAO de leads
      */
     abstract fun leadDao(): LeadDao
+    
+    /**
+     * DAO de oportunidades
+     */
+    abstract fun opportunityDao(): OpportunityDao
     
     companion object {
         const val DATABASE_NAME = "imovel_property_database"
@@ -123,12 +135,35 @@ class PropertyDatabaseCallback @Inject constructor() : RoomDatabase.Callback() {
                 AND updated_at < $oneYearAgo
             """)
             
+            // Remove oportunidades finalizadas muito antigas (mais de 6 meses)
+            val sixMonthsAgo = System.currentTimeMillis() - (180L * 24 * 60 * 60 * 1000)
+            db.execSQL("""
+                DELETE FROM opportunities 
+                WHERE stage IN ('WON', 'LOST')
+                AND updated_at < $sixMonthsAgo
+            """)
+            
             // Remove interações órfãs (sem lead correspondente)
             db.execSQL("""
                 DELETE FROM interactions 
                 WHERE lead_id NOT IN (
                     SELECT id FROM leads WHERE is_active = 1
                 )
+            """)
+            
+            // Remove histórico órfão (sem oportunidade correspondente)
+            db.execSQL("""
+                DELETE FROM deal_history 
+                WHERE opportunity_id NOT IN (
+                    SELECT id FROM opportunities WHERE is_active = 1
+                )
+            """)
+            
+            // Remove histórico muito antigo (mais de 2 anos)
+            val twoYearsAgo = System.currentTimeMillis() - (730L * 24 * 60 * 60 * 1000)
+            db.execSQL("""
+                DELETE FROM deal_history 
+                WHERE timestamp < $twoYearsAgo
             """)
             
             // Otimiza o database

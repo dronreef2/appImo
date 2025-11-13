@@ -40,6 +40,16 @@ sealed class Screen(val route: String) {
     object AddLead : Screen("add_lead")
     object Leads : Screen("leads")
     
+    // Funil de Vendas (Oportunidades)
+    object OpportunityList : Screen("opportunity_list")
+    object OpportunityDetail : Screen("opportunity_detail/{opportunityId}") {
+        fun createRoute(opportunityId: String) = "opportunity_detail/$opportunityId"
+    }
+    object OpportunityForm : Screen("opportunity_form/{opportunityId}") {
+        fun createRoute(opportunityId: String) = "opportunity_form/$opportunityId"
+        fun createNewRoute() = "opportunity_form/new"
+    }
+    object OpportunityKanban : Screen("opportunity_kanban")
     object Funil : Screen("funil")
     object Profile : Screen("profile")
     object Settings : Screen("settings")

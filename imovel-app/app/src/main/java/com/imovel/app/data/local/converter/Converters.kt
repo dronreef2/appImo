@@ -243,4 +243,56 @@ class Converters {
     fun stringToInteractionPriority(string: String): InteractionPriority {
         return InteractionPriority.valueOf(string)
     }
+    
+    // ===== OPPORTUNITY STAGE =====
+    
+    @TypeConverter
+    fun opportunityStageToString(stage: OpportunityStage): String {
+        return stage.name
+    }
+    
+    @TypeConverter
+    fun stringToOpportunityStage(string: String): OpportunityStage {
+        return OpportunityStage.fromString(string) ?: OpportunityStage.PROSPECTING
+    }
+    
+    // ===== DEAL TYPE =====
+    
+    @TypeConverter
+    fun dealTypeToString(dealType: DealType): String {
+        return dealType.name
+    }
+    
+    @TypeConverter
+    fun stringToDealType(string: String): DealType {
+        return DealType.values().find { it.name == string } ?: DealType.SALE
+    }
+    
+    // ===== OPPORTUNITY PRIORITY =====
+    
+    @TypeConverter
+    fun opportunityPriorityToString(priority: OpportunityPriority): String {
+        return priority.name
+    }
+    
+    @TypeConverter
+    fun stringToOpportunityPriority(string: String): OpportunityPriority {
+        return OpportunityPriority.values().find { it.name == string } ?: OpportunityPriority.MEDIUM
+    }
+    
+    // ===== HISTORY TYPE =====
+    
+    @TypeConverter
+    fun historyTypeToString(type: HistoryType): String {
+        return type.name
+    }
+    
+    @TypeConverter
+    fun stringToHistoryType(string: String): HistoryType {
+        return try {
+            HistoryType.valueOf(string)
+        } catch (e: Exception) {
+            HistoryType.UPDATE // Default para tipos desconhecidos
+        }
+    }
 }

@@ -12,6 +12,9 @@ import com.imobiliario.presentation.auth.SplashScreen
 import com.imovel.app.presentation.screen.PropertyDetailScreen
 import com.imovel.app.presentation.screen.PropertyFormScreen
 import com.imovel.app.presentation.screen.PropertyListScreen
+import com.imovel.presentation.screen.OpportunityDetailScreen
+import com.imovel.presentation.screen.OpportunityFormScreen
+import com.imovel.presentation.screen.OpportunityKanbanScreen
 
 /**
  * Navegação principal do app usando Navigation Compose
@@ -146,6 +149,68 @@ fun ImovelNavigation(
             com.imovel.app.presentation.screen.LeadFormScreen(
                 leadId = leadId,
                 navController = navController
+            )
+        }
+        
+        // ===== FUNIL DE VENDAS SCREENS =====
+        
+        // Opportunity Kanban Screen (Tela principal do funil)
+        composable(Screen.OpportunityKanban.route) {
+            OpportunityKanbanScreen(
+                onNavigateToDetail = { opportunityId ->
+                    navController.navigate(Screen.OpportunityDetail.createRoute(opportunityId))
+                },
+                onNavigateToForm = {
+                    navController.navigate(Screen.OpportunityForm.createNewRoute())
+                },
+                onNavigateToReports = {
+                    // TODO: Implementar navegação para relatórios
+                }
+            )
+        }
+        
+        // Opportunity Detail Screen
+        composable(
+            route = Screen.OpportunityDetail.route,
+            arguments = listOf(
+                navArgument("opportunityId") { type = androidx.navigation.NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val opportunityId = backStackEntry.arguments?.getString("opportunityId") ?: ""
+            OpportunityDetailScreen(
+                opportunityId = opportunityId,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateToEdit = { editOpportunityId ->
+                    navController.navigate(Screen.OpportunityForm.createRoute(editOpportunityId))
+                },
+                onNavigateToLead = { leadId ->
+                    navController.navigate(Screen.LeadDetail.createRoute(leadId))
+                },
+                onNavigateToProperty = { propertyId ->
+                    navController.navigate(Screen.PropertyDetail.createRoute(propertyId))
+                }
+            )
+        }
+        
+        // Opportunity Form Screen (Cadastro/Edição)
+        composable(
+            route = Screen.OpportunityForm.route,
+            arguments = listOf(
+                navArgument("opportunityId") { 
+                    type = androidx.navigation.NavType.StringType
+                    defaultValue = "new"
+                }
+            )
+        ) { backStackEntry ->
+            val opportunityId = backStackEntry.arguments?.getString("opportunityId")?.takeIf { it != "new" }
+            OpportunityFormScreen(
+                opportunityId = opportunityId,
+                onNavigateBack = { navController.popBackStack() },
+                onNavigateSuccess = { createdOpportunityId ->
+                    navController.navigate(Screen.OpportunityDetail.createRoute(createdOpportunityId)) {
+                        popUpTo(Screen.OpportunityForm.route) { inclusive = true }
+                    }
+                }
             )
         }
     }
