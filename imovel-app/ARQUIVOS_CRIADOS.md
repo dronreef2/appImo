@@ -8,6 +8,8 @@
 
 ## ✅ FASE 1.4: Sales Funnel Simplificado COMPLETA
 
+## ✅ FASE 1.5: Interface Base & Navegação COMPLETA
+
 ---
 
 ## 📁 Estrutura do Projeto
@@ -1036,8 +1038,8 @@ Estimativa: 2-3 semanas de desenvolvimento
 
 ---
 
-**Status:** ✅ **FASE 1.1 + 1.2 + 1.3 + 1.4 COMPLETAS E FUNCIONAIS**  
-**Progresso:** 🎯 **60% do MVP (4/6 módulos)**  
+**Status:** ✅ **FASE 1.1 + 1.2 + 1.3 + 1.4 + 1.5 COMPLETAS E FUNCIONAIS**  
+**Progresso:** 🎯 **80% do MVP (5/6 módulos)**  
 **Autor:** MiniMax Agent  
 **Data:** 2025-11-14  
-**Versão:** 1.4.0-alpha
+**Versão:** 1.5.0

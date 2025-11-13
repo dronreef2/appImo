@@ -51,6 +51,17 @@ sealed class Screen(val route: String) {
     }
     object OpportunityKanban : Screen("opportunity_kanban")
     object Funil : Screen("funil")
+    
+    // Interface Base & Navegação (Fase 1.5)
     object Profile : Screen("profile")
     object Settings : Screen("settings")
+    
+    // Quick Actions
+    object QuickActions : Screen("quick_actions")
+    object Tasks : Screen("tasks")
+    object Reports : Screen("reports")
+    object Analytics : Screen("analytics")
+    
+    // Dashboard com filtros
+    object DashboardFilters : Screen("dashboard_filters")
 }
