@@ -195,4 +195,52 @@ class Converters {
             emptyList()
         }
     }
+    
+    // ===== LEAD STATUS =====
+    
+    @TypeConverter
+    fun leadStatusToString(status: LeadStatus): String {
+        return status.name
+    }
+    
+    @TypeConverter
+    fun stringToLeadStatus(string: String): LeadStatus {
+        return LeadStatus.valueOf(string)
+    }
+    
+    // ===== LEAD SOURCE =====
+    
+    @TypeConverter
+    fun leadSourceToString(source: LeadSource): String {
+        return source.name
+    }
+    
+    @TypeConverter
+    fun stringToLeadSource(string: String): LeadSource {
+        return LeadSource.valueOf(string)
+    }
+    
+    // ===== INTERACTION TYPE =====
+    
+    @TypeConverter
+    fun interactionTypeToString(type: InteractionType): String {
+        return type.name
+    }
+    
+    @TypeConverter
+    fun stringToInteractionType(string: String): InteractionType {
+        return InteractionType.valueOf(string)
+    }
+    
+    // ===== INTERACTION PRIORITY =====
+    
+    @TypeConverter
+    fun interactionPriorityToString(priority: InteractionPriority): String {
+        return priority.name
+    }
+    
+    @TypeConverter
+    fun stringToInteractionPriority(string: String): InteractionPriority {
+        return InteractionPriority.valueOf(string)
+    }
 }

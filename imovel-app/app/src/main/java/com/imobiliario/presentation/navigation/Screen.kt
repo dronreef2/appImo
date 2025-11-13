@@ -27,11 +27,18 @@ sealed class Screen(val route: String) {
         fun createRoute(propertyId: String) = "property_form/$propertyId"
         fun createNewRoute() = "property_form/new"
     }
-    object Leads : Screen("leads")
+    
+    // Leads CRM
+    object LeadList : Screen("lead_list")
     object LeadDetail : Screen("lead_detail/{leadId}") {
         fun createRoute(leadId: String) = "lead_detail/$leadId"
     }
+    object LeadForm : Screen("lead_form/{leadId}") {
+        fun createRoute(leadId: String) = "lead_form/$leadId"
+        fun createNewRoute() = "lead_form/new"
+    }
     object AddLead : Screen("add_lead")
+    object Leads : Screen("leads")
     
     object Funil : Screen("funil")
     object Profile : Screen("profile")

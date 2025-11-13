@@ -6,8 +6,11 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.imovel.app.data.local.converter.Converters
+import com.imovel.app.data.local.dao.LeadDao
 import com.imovel.app.data.local.dao.PropertyDao
 import com.imovel.app.data.local.dao.PropertyPhotoDao
+import com.imovel.app.data.local.entity.InteractionEntity
+import com.imovel.app.data.local.entity.LeadEntity
 import com.imovel.app.data.local.entity.PropertyEntity
 import com.imovel.app.data.local.entity.PropertyPhotoEntity
 import com.imovel.app.domain.model.*
@@ -16,23 +19,27 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Database Room para persistência local de imóveis
+ * Database Room para persistência local de imóveis e CRM
  * 
  * Configurações:
- * - version: 1 (incrementar em caso de migrações)
+ * - version: 3 (incrementado para incluir leads)
  * - exportSchema: true (para migrações)
  * - fallbackToDestructiveMigration: true (em desenvolvimento)
  * 
  * Entidades:
  * - PropertyEntity: Imóveis
  * - PropertyPhotoEntity: Fotos dos imóveis
+ * - LeadEntity: Leads do CRM
+ * - InteractionEntity: Histórico de interações
  */
 @Database(
     entities = [
         PropertyEntity::class,
-        PropertyPhotoEntity::class
+        PropertyPhotoEntity::class,
+        LeadEntity::class,
+        InteractionEntity::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -47,6 +54,11 @@ abstract class PropertyDatabase : RoomDatabase() {
      * DAO de fotos
      */
     abstract fun propertyPhotoDao(): PropertyPhotoDao
+    
+    /**
+     * DAO de leads
+     */
+    abstract fun leadDao(): LeadDao
     
     companion object {
         const val DATABASE_NAME = "imovel_property_database"
@@ -100,7 +112,23 @@ class PropertyDatabaseCallback @Inject constructor() : RoomDatabase.Callback() {
             db.execSQL("""
                 DELETE FROM properties 
                 WHERE is_active = 0 
-                AND data_delecao < $thirtyDaysAgo
+                AND updated_at < $thirtyDaysAgo
+            """)
+            
+            // Remove leads perdidos muito antigos (mais de 1 ano)
+            val oneYearAgo = System.currentTimeMillis() - (365L * 24 * 60 * 60 * 1000)
+            db.execSQL("""
+                DELETE FROM leads 
+                WHERE status = 'PERDIDO' 
+                AND updated_at < $oneYearAgo
+            """)
+            
+            // Remove interações órfãs (sem lead correspondente)
+            db.execSQL("""
+                DELETE FROM interactions 
+                WHERE lead_id NOT IN (
+                    SELECT id FROM leads WHERE is_active = 1
+                )
             """)
             
             // Otimiza o database

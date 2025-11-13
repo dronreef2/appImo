@@ -110,5 +110,43 @@ fun ImovelNavigation(
                 navController = navController
             )
         }
+        
+        // ===== LEADS CRM SCREENS =====
+        
+        // Lead List Screen
+        composable(Screen.LeadList.route) {
+            com.imovel.app.presentation.screen.LeadListScreen(navController = navController)
+        }
+        
+        // Lead Detail Screen
+        composable(
+            route = Screen.LeadDetail.route,
+            arguments = listOf(
+                navArgument("leadId") { type = androidx.navigation.NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val leadId = backStackEntry.arguments?.getString("leadId") ?: ""
+            com.imovel.app.presentation.screen.LeadDetailScreen(
+                leadId = leadId,
+                navController = navController
+            )
+        }
+        
+        // Lead Form Screen (Cadastro/Edição)
+        composable(
+            route = Screen.LeadForm.route,
+            arguments = listOf(
+                navArgument("leadId") { 
+                    type = androidx.navigation.NavType.StringType
+                    defaultValue = "new"
+                }
+            )
+        ) { backStackEntry ->
+            val leadId = backStackEntry.arguments?.getString("leadId")?.takeIf { it != "new" }
+            com.imovel.app.presentation.screen.LeadFormScreen(
+                leadId = leadId,
+                navController = navController
+            )
+        }
     }
 }
