@@ -15,8 +15,18 @@ sealed class Screen(val route: String) {
     object ImovelDetail : Screen("imovel_detail/{imovelId}") {
         fun createRoute(imovelId: String) = "imovel_detail/$imovelId"
     }
-    object AddImovel : Screen("add_imovel")
-    
+    object ImovelForm : Screen("imovel_form/{imovelId}") {
+        fun createRoute(imovelId: String) = "imovel_form/$imovelId"
+        fun createNewRoute() = "imovel_form/new"
+    }
+    object PropertyList : Screen("property_list")
+    object PropertyDetail : Screen("property_detail/{propertyId}") {
+        fun createRoute(propertyId: String) = "property_detail/$propertyId"
+    }
+    object PropertyForm : Screen("property_form/{propertyId}") {
+        fun createRoute(propertyId: String) = "property_form/$propertyId"
+        fun createNewRoute() = "property_form/new"
+    }
     object Leads : Screen("leads")
     object LeadDetail : Screen("lead_detail/{leadId}") {
         fun createRoute(leadId: String) = "lead_detail/$leadId"

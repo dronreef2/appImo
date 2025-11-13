@@ -5,9 +5,13 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.imobiliario.presentation.auth.LoginScreen
 import com.imobiliario.presentation.auth.RegisterScreen
 import com.imobiliario.presentation.auth.SplashScreen
+import com.imovel.app.presentation.screen.PropertyDetailScreen
+import com.imovel.app.presentation.screen.PropertyFormScreen
+import com.imovel.app.presentation.screen.PropertyListScreen
 
 /**
  * Navegação principal do app usando Navigation Compose
@@ -67,7 +71,44 @@ fun ImovelNavigation(
         // Home Screen (com Bottom Navigation)
         composable(Screen.Home.route) {
             // TODO: Implementar HomeScreen com Bottom Navigation
-            // Temporariamente mostrando texto
+            // Temporariamente navegando para PropertyList para demonstração
+            PropertyListScreen(navController = navController)
+        }
+        
+        // Property List Screen
+        composable(Screen.PropertyList.route) {
+            PropertyListScreen(navController = navController)
+        }
+        
+        // Property Detail Screen
+        composable(
+            route = Screen.PropertyDetail.route,
+            arguments = listOf(
+                navArgument("propertyId") { type = androidx.navigation.NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val propertyId = backStackEntry.arguments?.getString("propertyId") ?: ""
+            PropertyDetailScreen(
+                propertyId = propertyId,
+                navController = navController
+            )
+        }
+        
+        // Property Form Screen (Cadastro/Edição)
+        composable(
+            route = Screen.PropertyForm.route,
+            arguments = listOf(
+                navArgument("propertyId") { 
+                    type = androidx.navigation.NavType.StringType
+                    defaultValue = "new"
+                }
+            )
+        ) { backStackEntry ->
+            val propertyId = backStackEntry.arguments?.getString("propertyId")
+            PropertyFormScreen(
+                propertyId = propertyId,
+                navController = navController
+            )
         }
     }
 }
