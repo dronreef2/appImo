@@ -1,0 +1,12 @@
+{
+  "ATENÇÃO": "ESTE É UM ARQUIVO PLACEHOLDER",
+  "INSTRUCOES": [
+    "1. Acesse o Firebase Console: https://console.firebase.google.com/",
+    "2. Crie um projeto ou selecione um existente",
+    "3. Adicione um app Android com package name: com.imobiliario.app",
+    "4. Baixe o arquivo google-services.json real",
+    "5. Substitua ESTE arquivo pelo arquivo baixado",
+    "6. Habilite Authentication, Firestore e Storage no console"
+  ],
+  "IMPORTANTE": "O app NÃO funcionará sem o arquivo google-services.json válido do Firebase"
+}
