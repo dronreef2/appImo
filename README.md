@@ -264,7 +264,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 
 ## 👨‍💻 Desenvolvido por
 
-**MiniMax Agent**
+**Guilherme**
 - Sistema completo para gestão imobiliária
 - Arquitetura enterprise-ready
 - 100% Kotlin + Jetpack Compose
@@ -272,7 +272,7 @@ Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para ma
 ## 📞 Suporte
 
 Para suporte técnico ou dúvidas:
-- Email: suporte@imovelpro.com
+- Email:
 - Documentação: [docs/](docs/)
 - Issues: [GitHub Issues](https://github.com/dronreef2/appImo/issues)
 
