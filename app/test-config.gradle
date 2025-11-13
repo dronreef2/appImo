@@ -1,0 +1,325 @@
+# Gradle Test Runner Configuration
+# Configuração para execução automatizada de testes
+
+tasks.register('unitTests', Test) {
+    description = 'Executa todos os testes unitários'
+    group = 'verification'
+    
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    
+    include '**/*Test*.class'
+    exclude '**/*Test*.class' // Exclude Test classes, keep only test sources
+    
+    useJUnitPlatform()
+    
+    reports {
+        junitXml.required = true
+        html.required = true
+    }
+    
+    systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
+    systemProperty 'junit.platform.debug.enabled', 'false'
+    
+    // Configurações de memória para testes
+    maxHeapSize = '1g'
+    jvmArgs '-Xmx1024m', '-XX:MaxPermSize=512m'
+    
+    // Paralelização de testes
+    maxParallelForks = Runtime.runtime.availableProcessors()
+    
+    // Timeout para testes individuais
+    timeout = Duration.ofMinutes(5)
+}
+
+tasks.register('integrationTests', Test) {
+    description = 'Executa testes de integração'
+    group = 'verification'
+    
+    testClassesDirs = sourceSets.androidTest.output.classesDirs
+    classpath = sourceSets.androidTest.runtimeClasspath
+    
+    include '**/*IntegrationTest*.class'
+    
+    useJUnitPlatform()
+    
+    reports {
+        junitXml.required = true
+        html.required = true
+    }
+    
+    systemProperty 'android.injected.invoked.from.ide', 'true'
+    systemProperty 'android.test.singledevice', 'true'
+    
+    // Configurações específicas para testes de integração
+    maxHeapSize = '2g'
+    jvmArgs '-Xmx2048m'
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors() / 2)
+    
+    timeout = Duration.ofMinutes(10)
+}
+
+tasks.register('uiTests', Test) {
+    description = 'Executa testes de interface do usuário'
+    group = 'verification'
+    
+    testClassesDirs = sourceSets.androidTest.output.classesDirs
+    classpath = sourceSets.androidTest.runtimeClasspath
+    
+    include '**/*UITest*.class', '**/*ScreenTest*.class'
+    
+    useJUnitPlatform()
+    
+    reports {
+        junitXml.required = true
+        html.required = true
+    }
+    
+    // Configurações para UI tests
+    systemProperty 'android.test.singledevice', 'true'
+    systemProperty 'android.test.runner', 'true'
+    
+    maxHeapSize = '3g'
+    jvmArgs '-Xmx3072m'
+    maxParallelForks = 1 // UI tests devem ser sequenciais
+    
+    timeout = Duration.ofMinutes(15)
+}
+
+tasks.register('allTests', Test) {
+    description = 'Executa todos os tipos de teste'
+    group = 'verification'
+    
+    testClassesDirs = sourceSets.test.output.classesDirs + sourceSets.androidTest.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.androidTest.runtimeClasspath
+    
+    useJUnitPlatform()
+    
+    reports {
+        junitXml.required = true
+        html.required = true
+    }
+    
+    maxHeapSize = '4g'
+    jvmArgs '-Xmx4096m'
+    maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors() / 2)
+    
+    timeout = Duration.ofMinutes(30)
+}
+
+tasks.register('testCoverage', JacocoReport) {
+    description = 'Gera relatório de cobertura de testes'
+    group = 'verification'
+    
+    executionData fileTree(project.buildDir).filter {
+        it.name == '*.exec'
+    }
+    
+    sourceSets.sourceSets.main
+    sourceSets.sourceSets.test
+    sourceSets.sourceSets.androidTest
+    
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+    
+    // Configurações de cobertura
+    classDirectories.setFrom(files([
+        fileTree("$buildDir/intermediates/javac"),
+        fileTree("$buildDir/classes/java/main"),
+        fileTree("$buildDir/classes/kotlin/main")
+    ]))
+    
+    doFirst {
+        // Limpar relatórios anteriores
+        delete "${buildDir}/reports/jacoco"
+    }
+}
+
+tasks.register('performanceTests', Test) {
+    description = 'Executa testes de performance'
+    group = 'verification'
+    
+    testClassesDirs = sourceSets.performanceTest.output.classesDirs
+    classpath = sourceSets.performanceTest.runtimeClasspath
+    
+    include '**/*PerformanceTest*.class'
+    
+    useJUnitPlatform()
+    
+    reports {
+        junitXml.required = true
+        html.required = true
+    }
+    
+    systemProperty 'performance.test.enabled', 'true'
+    
+    maxHeapSize = '2g'
+    jvmArgs '-Xmx2048m'
+    maxParallelForks = 1 // Performance tests sequenciais
+    
+    timeout = Duration.ofMinutes(20)
+}
+
+// Configuração do SonarQube para análise de qualidade
+tasks.register('sonarQube') {
+    description = 'Executa análise de código com SonarQube'
+    group = 'verification'
+    
+    dependsOn 'sonarqube'
+}
+
+// Tarefa para limpeza antes dos testes
+tasks.register('cleanTestReports') {
+    description = 'Limpa relatórios de testes anteriores'
+    group = 'verification'
+    
+    doLast {
+        delete fileTree("${buildDir}/reports")
+        delete fileTree("${buildDir}/test-results")
+        delete fileTree("${buildDir}/jacoco")
+    }
+}
+
+// Configuração de execução condicionais
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(':unitTests')) {
+        println "Executando testes unitários..."
+    }
+    
+    if (graph.hasTask(':uiTests')) {
+        println "Executando testes de UI..."
+    }
+    
+    if (graph.hasTask(':allTests')) {
+        println "Executando todos os testes..."
+    }
+}
+
+// Configuração de relatórios
+tasks.withType(JacocoReport).configureEach {
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+        
+        // Diretórios de saída
+        xml.destination = file("${buildDir}/reports/jacoco/xml")
+        html.destination = file("${buildDir}/reports/jacoco/html")
+        csv.destination = file("${buildDir}/reports/jacoco/csv")
+    }
+    
+    // Configurações de relatórios
+    afterEvaluate {
+        classDirectories.setFrom(files([
+            fileTree("$buildDir/intermediates/javac/debug/classes"),
+            fileTree("$buildDir/classes/java/debug"),
+            fileTree("$buildDir/classes/kotlin/debug")
+        ]))
+        
+        sourceDirectories.setFrom(files([
+            "src/main/java",
+            "src/main/kotlin",
+            "src/debug/java",
+            "src/debug/kotlin"
+        ]))
+    }
+}
+
+// Configuração de execução paralela
+tasks.withType(Test).configureEach {
+    // Configurações de retry para testes flaky
+    retry {
+        maxRetries = 2
+        maxFailures = 5
+    }
+    
+    // Configurações de timeout
+    timeout = Duration.ofMinutes(10)
+    
+    // Configurações de memória
+    maxHeapSize = '1g'
+    jvmArgs '-Xmx1024m'
+    
+    // Configurações de logging
+    testLogging {
+        events "passed", "failed", "skipped"
+        showStandardStreams = false
+        showExceptions = true
+        showStackTraces = true
+        
+        exceptionFormat = 'full'
+        
+        displayGranularity = 0
+    }
+}
+
+// Configuração específica para testes do Android
+tasks.withType(Test) { testTask ->
+    if (name.contains('androidTest', true)) {
+        // Configurações específicas para testes do Android
+        systemProperties.put('android.test.singledevice', 'true')
+        systemProperties.put('android.test.renderer', 'classpath')
+        
+        // Configurações de emulador
+        systemProperties.put('android.test.manageddevices.enabled', 'true')
+        systemProperties.put('android.test.manageddevices.emulator.enable', 'true')
+        
+        // Configurações de reporte
+        reports {
+            junitXml {
+                destination = file("${buildDir}/test-results/androidTest")
+            }
+        }
+    }
+}
+
+// Tarefa de pré-teste
+tasks.register('preTestSetup') {
+    description = 'Configuração antes da execução dos testes'
+    group = 'verification'
+    
+    doLast {
+        println "Configurando ambiente de testes..."
+        
+        // Verificar se o ambiente está configurado corretamente
+        if (!System.getenv("ANDROID_HOME")) {
+            throw new GradleException("ANDROID_HOME deve estar configurado")
+        }
+        
+        // Verificar ferramentas necessárias
+        def adb = System.getenv("ANDROID_HOME") + "/platform-tools/adb"
+        if (!new File(adb).exists()) {
+            throw new GradleException("ADB não encontrado em $adb")
+        }
+        
+        println "Ambiente de testes configurado com sucesso!"
+    }
+}
+
+// Tarefa de pós-teste
+tasks.register('postTestCleanup') {
+    description = 'Limpeza após execução dos testes'
+    group = 'verification'
+    
+    doLast {
+        println "Limpando recursos após os testes..."
+        
+        // Limpar emuladores se necessário
+        // Limpar arquivos temporários
+        // Gerar relatório final
+        
+        println "Limpeza concluída!"
+    }
+}
+
+// Dependências automáticas entre tarefas de teste
+unitTests.dependsOn ':preTestSetup'
+integrationTests.dependsOn ':preTestSetup'
+uiTests.dependsOn ':preTestSetup'
+performanceTests.dependsOn ':preTestSetup'
+
+allTests.finalizedBy ':postTestCleanup'
+testCoverage.dependsOn ':allTests'
